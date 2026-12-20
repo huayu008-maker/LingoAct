@@ -1,9 +1,9 @@
 import { uiText } from '../lib/uiText'
 import { Chat, ClosedCaptioning, Cloud, DiceFive, DoorOpen, Eye, EyeSlash, Gear, Hand, MonitorArrowUp, PaperPlaneTilt, BellRinging, Share, Sparkle, Users, Waveform } from '@phosphor-icons/react'
 import { useState } from 'react'
-import { activitiesFor, SKILL_TABS } from '../lib/activities'
+import { activitiesFor, COMMUNICATION_MODES, COMMUNICATION_MODE_LABELS, SKILL_TABS } from '../lib/activities'
 import { APP_PROFILE } from '../lib/appProfiles'
-import type { ActivityId, SkillTab } from '../lib/activities'
+import type { ActivityId, CommunicationMode, SkillTab } from '../lib/activities'
 import { useWorkspaceText } from '../lib/workspaceText'
 import { isPlusEdition } from '../lib/edition'
 import { usePresenterText } from '../lib/presenterI18n'
@@ -100,6 +100,7 @@ export function PresenterControlPanel({
   const t = usePresenterText()
   const w = useWorkspaceText()
   const [category, setCategory] = useState<SkillTab>(APP_PROFILE.defaultSkill)
+  const [mode, setMode] = useState<CommunicationMode | 'all'>('all')
   // The descriptors are static; only the wiring is per-render.
   const handlers: Partial<Record<ActivityId, (() => void) | undefined>> = {
     listeningStudio: onOpenListeningStudio,
@@ -219,14 +220,27 @@ export function PresenterControlPanel({
           ))}
         </div>
         <p className="muted">{w[`${category}Hint`]}</p>
+        <div className="activity-categories communication-modes" aria-label="5C Communication 溝通模式">
+          <button type="button" aria-pressed={mode === 'all'} onClick={() => setMode('all')}>全部模式</button>
+          {COMMUNICATION_MODES.map((item) => (
+            <button key={item} type="button" aria-pressed={mode === item} onClick={() => setMode(item)}>
+              {COMMUNICATION_MODE_LABELS[item].zh} {COMMUNICATION_MODE_LABELS[item].en}
+            </button>
+          ))}
+        </div>
         <div className="control-action-grid" data-category={category}>
-          {activitiesFor(category, APP_PROFILE.activityOrder?.[category]).map(({ id, label, Icon }) => {
+          {activitiesFor(category, APP_PROFILE.activityOrder?.[category])
+            .filter((activity) => mode === 'all' || activity.modes.includes(mode))
+            .map(({ id, label, Icon, modes }) => {
             const onClick = handlers[id]
             if (!onClick) return null
             return (
               <button className="control-action picture-control-action" key={id} type="button" onClick={onClick} disabled={busy}>
                 <span className="control-action-icon"><Icon size={18} /></span>
-                {t(label)}
+                <span>{t(label)}</span>
+                <small className="communication-mode-tag">
+                  {modes.map((item) => COMMUNICATION_MODE_LABELS[item].zh).join('・')}
+                </small>
               </button>
             )
           })}

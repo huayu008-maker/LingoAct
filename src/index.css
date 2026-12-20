@@ -9626,3 +9626,13 @@ label.group-dispatch-option { display: inline-flex; align-items: center; gap: .4
   stroke: #bc7100;
   stroke-width: 2px;
 }
+
+/* 5C Communication 溝通模式標籤（自訂版） */
+.communication-modes { flex-wrap: wrap; margin-top: 0.35rem; }
+.communication-mode-tag {
+  display: block;
+  font-size: 0.68rem;
+  line-height: 1.2;
+  opacity: 0.72;
+  font-weight: 500;
+}
